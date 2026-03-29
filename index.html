@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rutina Matutina · 12 min</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c8f53a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rutina 12min">
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1c1c1c;
+    --accent: #c8f53a;
+    --accent2: #ff5c3a;
+    --text: #f0f0f0;
+    --muted: #888;
+    --border: #2a2a2a;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 60px;
+    /* Safe area para móvil */
+    padding-bottom: env(safe-area-inset-bottom, 60px);
+  }
+
+  /* Banner instalar */
+  #install-banner {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--accent);
+    color: #000;
+    padding: 14px 20px;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    z-index: 100;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  #install-banner.visible { display: flex; }
+
+  #install-banner p {
+    font-size: 13px;
+    font-weight: 500;
+    flex: 1;
+  }
+
+  #install-banner p span {
+    font-weight: 300;
+    font-size: 11px;
+    display: block;
+    opacity: 0.7;
+    margin-top: 1px;
+  }
+
+  .btn-install {
+    background: #000;
+    color: var(--accent);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 9px 16px;
+    border-radius: 3px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .btn-dismiss {
+    background: transparent;
+    border: none;
+    color: #000;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px;
+    opacity: 0.5;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  header {
+    padding: 48px 24px 32px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 400px; height: 200px;
+    background: radial-gradient(ellipse, rgba(200,245,58,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 10vw, 80px);
+    letter-spacing: 3px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-top: 28px;
+  }
+
+  .meta-item { text-align: center; }
+
+  .meta-item .val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .meta-item .lbl {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .divider {
+    width: 1px;
+    background: var(--border);
+    align-self: stretch;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+  }
+
+  .card {
+    background: var(--card);
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+  }
+
+  .card:hover { background: #212121; }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  .card-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    color: var(--border);
+    line-height: 1;
+    position: absolute;
+    top: 12px; right: 20px;
+    transition: color 0.2s;
+  }
+
+  .card:hover .card-num { color: #2a2a2a; }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .icon { font-size: 28px; flex-shrink: 0; }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1.5px;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .card-dose {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .card-desc {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #bbb;
+    margin-bottom: 18px;
+    font-weight: 300;
+  }
+
+  .muscles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+
+  .muscle-tag {
+    font-size: 11px;
+    background: rgba(200,245,58,0.08);
+    color: var(--accent);
+    border: 1px solid rgba(200,245,58,0.2);
+    padding: 3px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  .tips {
+    font-size: 12.5px;
+    color: #999;
+    border-left: 2px solid var(--border);
+    padding-left: 12px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  .tips strong { color: var(--accent2); }
+
+  .btn-video {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 9px 16px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-radius: 3px;
+  }
+
+  .btn-video:hover, .btn-video:active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+  }
+
+  .btn-video svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .rounds-section {
+    padding: 32px 24px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .rounds-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .rounds-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .round-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .round-badge .r {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 40px 24px 0;
+    font-size: 12px;
+    color: #444;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Banner de instalación -->
+<div id="install-banner">
+  <p>Instalar app<span>Acceso directo desde la pantalla de inicio</span></p>
+  <button class="btn-install" id="btn-install">Instalar</button>
+  <button class="btn-dismiss" id="btn-dismiss">✕</button>
+</div>
+
+<header>
+  <div class="tag">Rutina matutina</div>
+  <h1>12 MIN<br><span>QUEMA GRASA</span></h1>
+  <p class="subtitle">En ayunas · Sin material · 3 rondas</p>
+  <div class="meta-row">
+    <div class="meta-item">
+      <div class="val">6</div>
+      <div class="lbl">Ejercicios</div>
+    </div>
+    <div class="divider"></div>
+    <div class="meta-item">
+      <div class="val">3</div>
+      <div class="lbl">Rondas</div>
+    </div>
+    <div class="divider"></div>
+    <div class="meta-item">
+      <div class="val">30s</div>
+      <div class="lbl">Descanso</div>
+    </div>
+    <div class="divider"></div>
+    <div class="meta-item">
+      <div class="val">↑↑</div>
+      <div class="lbl">Cardio</div>
+    </div>
+  </div>
+</header>
+
+<div class="rounds-section">
+  <div class="rounds-title">Estructura de la sesión</div>
+  <div class="rounds-row">
+    <div class="round-badge"><span class="r">R1</span> Ronda 1 — Activación</div>
+    <div class="round-badge"><span class="r">→</span> 30–40 seg descanso</div>
+    <div class="round-badge"><span class="r">R2</span> Ronda 2 — Intensidad media</div>
+    <div class="round-badge"><span class="r">→</span> 30–40 seg descanso</div>
+    <div class="round-badge"><span class="r">R3</span> Ronda 3 — Al límite</div>
+  </div>
+</div>
+
+<div class="grid">
+
+  <div class="card">
+    <div class="card-num">01</div>
+    <div class="card-header">
+      <div class="icon">⚡</div>
+      <div>
+        <div class="card-title">Jumping Jacks</div>
+        <div class="card-dose">30 segundos</div>
+      </div>
+    </div>
+    <p class="card-desc">Saltos abriendo y cerrando piernas y brazos simultáneamente. El mejor ejercicio para arrancar el sistema cardiovascular en 15 segundos. Eleva la temperatura corporal y activa todo el cuerpo antes del resto de la rutina.</p>
+    <div class="muscles">
+      <span class="muscle-tag">Cardio</span>
+      <span class="muscle-tag">Hombros</span>
+      <span class="muscle-tag">Pantorrillas</span>
+      <span class="muscle-tag">Coordinación</span>
+    </div>
+    <p class="tips"><strong>Clave:</strong> mantén el abdomen ligeramente contraído. Si hay vecinos abajo, hazlos sin salto (versión step).</p>
+    <a class="btn-video" href="https://www.youtube.com/results?search_query=jumping+jacks+como+hacerlos" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6zm11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+      Ver en YouTube
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-num">02</div>
+    <div class="card-header">
+      <div class="icon">🦵</div>
+      <div>
+        <div class="card-title">Sentadillas</div>
+        <div class="card-dose">15 repeticiones</div>
+      </div>
+    </div>
+    <p class="card-desc">El ejercicio rey para quemar calorías sin material. Activa el cuádriceps, el músculo más grande del cuerpo, disparando el consumo energético. Baja hasta que los muslos queden paralelos al suelo.</p>
+    <div class="muscles">
+      <span class="muscle-tag">Cuádriceps</span>
+      <span class="muscle-tag">Glúteo</span>
+      <span class="muscle-tag">Isquiotibiales</span>
+      <span class="muscle-tag">Core</span>
+    </div>
+    <p class="tips"><strong>Clave:</strong> rodillas alineadas con los pies, espalda recta, pecho arriba. Si puedes hacer más de 15 con facilidad, añade un salto al subir.</p>
+    <a class="btn-video" href="https://www.youtube.com/results?search_query=sentadilla+correcta+tecnica+principiantes" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6zm11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+      Ver en YouTube
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-num">03</div>
+    <div class="card-header">
+      <div class="icon">💪</div>
+      <div>
+        <div class="card-title">Flexiones</div>
+        <div class="card-dose">10 repeticiones</div>
+      </div>
+    </div>
+    <p class="card-desc">El ejercicio de tren superior por excelencia. Si al principio no puedes completarlas con las piernas estiradas, hazlas apoyando las rodillas — es perfectamente válido y eficaz.</p>
+    <div class="muscles">
+      <span class="muscle-tag">Pectoral</span>
+      <span class="muscle-tag">Tríceps</span>
+      <span class="muscle-tag">Hombro</span>
+      <span class="muscle-tag">Core</span>
+    </div>
+    <p class="tips"><strong>Clave:</strong> cuerpo en línea recta de cabeza a talones. Baja lento (2 seg) y sube más rápido.</p>
+    <a class="btn-video" href="https://www.youtube.com/results?search_query=flexiones+correctas+tecnica+principiantes+español" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6zm11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+      Ver en YouTube
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-num">04</div>
+    <div class="card-header">
+      <div class="icon">🔥</div>
+      <div>
+        <div class="card-title">Mountain Climbers</div>
+        <div class="card-dose">30 segundos</div>
+      </div>
+    </div>
+    <p class="card-desc">En posición de plancha alta, llevas las rodillas alternativamente al pecho de forma rápida. El ejercicio más eficiente del circuito: combina cardio intenso con trabajo abdominal profundo.</p>
+    <div class="muscles">
+      <span class="muscle-tag">Abdomen</span>
+      <span class="muscle-tag">Cardio</span>
+      <span class="muscle-tag">Hombros</span>
+      <span class="muscle-tag">Hip flexors</span>
+    </div>
+    <p class="tips"><strong>Clave:</strong> caderas niveladas, espalda recta como en plancha. La velocidad viene con la práctica.</p>
+    <a class="btn-video" href="https://www.youtube.com/results?search_query=mountain+climbers+ejercicio+como+hacer+español" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6zm11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+      Ver en YouTube
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-num">05</div>
+    <div class="card-header">
+      <div class="icon">🏃</div>
+      <div>
+        <div class="card-title">Zancadas Alternadas</div>
+        <div class="card-dose">10 por pierna</div>
+      </div>
+    </div>
+    <p class="card-desc">Un paso largo al frente bajando la rodilla trasera casi hasta el suelo. Trabaja glúteo y cuádriceps de forma potente. Alterna pierna derecha e izquierda continuamente.</p>
+    <div class="muscles">
+      <span class="muscle-tag">Glúteo</span>
+      <span class="muscle-tag">Cuádriceps</span>
+      <span class="muscle-tag">Isquiotibiales</span>
+      <span class="muscle-tag">Equilibrio</span>
+    </div>
+    <p class="tips"><strong>Clave:</strong> la rodilla delantera no debe sobrepasar la punta del pie. Torso recto. Si tienes poco espacio, hazlas estáticas.</p>
+    <a class="btn-video" href="https://www.youtube.com/results?search_query=zancadas+tecnica+correcta+principiantes+español" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6zm11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+      Ver en YouTube
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-num">06</div>
+    <div class="card-header">
+      <div class="icon">🧱</div>
+      <div>
+        <div class="card-title">Plancha Isométrica</div>
+        <div class="card-dose">20–30 segundos</div>
+      </div>
+    </div>
+    <p class="card-desc">Apoyado en antebrazos y puntas de los pies, mantienes el cuerpo en línea recta. Cierre perfecto del circuito: activa el core profundo y protege la espalda a largo plazo.</p>
+    <div class="muscles">
+      <span class="muscle-tag">Core profundo</span>
+      <span class="muscle-tag">Lumbar</span>
+      <span class="muscle-tag">Hombros</span>
+      <span class="muscle-tag">Glúteo</span>
+    </div>
+    <p class="tips"><strong>Clave:</strong> aprieta el abdomen, activa el glúteo y empuja los talones hacia atrás. 20 seg bien hechos > 60 seg mal hechos.</p>
+    <a class="btn-video" href="https://www.youtube.com/results?search_query=plancha+abdominal+tecnica+correcta+español" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6zm11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+      Ver en YouTube
+    </a>
+  </div>
+
+</div>
+
+<footer>
+  Rutina generada por Claude · Consistencia diaria > intensidad ocasional
+</footer>
+
+<script>
+  // Registrar Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .catch(err => console.log('SW error:', err));
+    });
+  }
+
+  // Banner de instalación PWA
+  let deferredPrompt;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('install-banner').classList.add('visible');
+  });
+
+  document.getElementById('btn-install').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('install-banner').classList.remove('visible');
+  });
+
+  document.getElementById('btn-dismiss').addEventListener('click', () => {
+    document.getElementById('install-banner').classList.remove('visible');
+  });
+
+  // Ocultar banner si ya está instalada
+  window.addEventListener('appinstalled', () => {
+    document.getElementById('install-banner').classList.remove('visible');
+  });
+</script>
+
+</body>
+</html>
